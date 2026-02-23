@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para você</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Montserrat:wght@200&display=swap');
+
+        body, html {
+            margin: 0; padding: 0; 
+            width: 100vw; height: 100vh;
+            background-color: #0c0812; 
+            color: #e6d3ea;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
+        }
+
+        .bg-glow {
+            position: absolute; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(82, 38, 105, 0.15) 0%, transparent 70%);
+            animation: breathe 8s infinite ease-in-out;
+            z-index: 0;
+        }
+
+        .content {
+            position: relative; z-index: 10;
+            text-align: center;
+            transition: opacity 2s ease;
+            width: 90%;
+        }
+
+        /* ESTILO DA PILHA DE POLAROIDS */
+        .photo-stack {
+            position: relative;
+            width: 220px;
+            height: 280px;
+            margin: 0 auto 40px auto;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .polaroid {
+            position: absolute;
+            top: 0; left: 0;
+            background: #fff;
+            padding: 10px 10px 35px 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.6s;
+            user-select: none;
+        }
+
+        .polaroid img {
+            width: 200px;
+            height: 220px;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .polaroid span {
+            display: block;
+            color: #333;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        /* Posições iniciais das fotos na pilha (espalhadas de leve) */
+        .polaroid:nth-child(1) { transform: rotate(-3deg); z-index: 3; }
+        .polaroid:nth-child(2) { transform: rotate(2deg); z-index: 2; }
+        .polaroid:nth-child(3) { transform: rotate(-1deg); z-index: 1; }
+
+        /* Animação quando a foto sai da pilha */
+        .polaroid.exit {
+            transform: translateX(150%) rotate(20deg) !important;
+            opacity: 0;
+        }
+
+        h1, h2 { font-family: 'Cormorant Garamond', serif; font-weight: 300; margin-bottom: 20px; }
+        h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); }
+
+        button {
+            background: transparent; color: #e6d3ea;
+            border: 1px solid rgba(148, 130, 158, 0.4);
+            padding: 12px 30px; cursor: pointer;
+            letter-spacing: 2px; text-transform: uppercase;
+            font-size: 0.65rem; transition: 0.5s; border-radius: 2px;
+        }
+
+        .hidden { display: none !important; }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 40px 20px; border-radius: 8px;
+            border: 1px solid rgba(230, 211, 234, 0.08);
+            backdrop-filter: blur(8px);
+            max-width: 450px;
+        }
+
+        @keyframes breathe { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.1); } }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } from { opacity: 0; transform: translateY(15px); } }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+    <canvas id="particles"></canvas>
+
+    <audio id="musica" loop>
+        <source src="piano.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="tela1" class="content">
+        <h1 style="opacity:0; animation: fadeIn 3s forwards;">Fiz isso aqui porque você<br>merece algo único.</h1>
+        <button onclick="irParaTela2()" style="opacity:0; animation: fadeIn 3s 1.5s forwards;">Entrar</button>
+    </div>
+
+    <div id="tela2" class="content hidden">
+        <h1>Posso te conhecer mais?</h1>
+        <button onclick="irParaTela3()">Com certeza</button>
+    </div>
+
+    <div id="tela3" class="content hidden card">
+        
+        <div class="photo-stack" onclick="proximaFoto()">
+            <div class="polaroid">
+                <img src="https://i.imgur.com/JUOPvrm.jpeg" alt="Foto 3">
+                <span>nosso momento</span>
+            </div>
+            <div class="polaroid">
+                <img src="https://i.imgur.com/JUOPvrm.jpeg" alt="Foto 2">
+                <span>detalhes que gosto</span>
+            </div>
+            <div class="polaroid">
+                <img src="https://i.imgur.com/JUOPvrm.jpeg" alt="Foto 1">
+                <span>clique para passar ➔</span>
+            </div>
+        </div>
+        
+        <h2 style="font-size: 1.6rem; margin-bottom: 5px;">Estamos conversando há:</h2>
+        <div id="contador" style="font-size: 3.5rem; color: #b8a2c2; font-family: 'Cormorant Garamond';">0</div>
+        <p style="font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 20px;">DIAS DE BOAS RISADAS</p>
+        
+        <p id="frase-dia" style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.1rem; color: #e6d3ea;"></p>
+        <button onclick="mudarFrase()" style="font-size: 0.5rem; padding: 5px 10px;">O que mais me encanta em você.</button>
+    </div>
+
+    <script>
+        // Logica das Fotos
+        function proximaFoto() {
+            const stack = document.querySelector('.photo-stack');
+            const photos = stack.querySelectorAll('.polaroid');
+            if (photos.length <= 1) return; // Não faz nada se tiver só uma foto
+
+            const topPhoto = photos[photos.length - 1];
+            topPhoto.classList.add('exit');
+
+            setTimeout(() => {
+                topPhoto.classList.remove('exit');
+                stack.prepend(topPhoto); // Move para o final da pilha
+                
+                // Re-aplica as rotações para manter o estilo bagunçado
+                const currentPhotos = stack.querySelectorAll('.polaroid');
+                currentPhotos.forEach((p, i) => {
+                    p.style.zIndex = i;
+                });
+            }, 600);
+        }
+
+        // Funções de Navegação
+        function irParaTela2() {
+            document.getElementById('tela1').classList.add('hidden');
+            document.getElementById('tela2').classList.remove('hidden');
+        }
+
+        function irParaTela3() {
+            const audio = document.getElementById('musica');
+            audio.volume = 0.3;
+            audio.play().catch(() => {});
+
+            document.getElementById('tela2').classList.add('hidden');
+            document.getElementById('tela3').classList.remove('hidden');
+            iniciarContador();
+            mudarFrase();
+        }
+
+        // Contador e Frases
+        function iniciarContador() {
+            const dataInicio = new Date(2026, 1, 13); 
+            const hoje = new Date();
+            const diff = Math.floor((today = hoje - dataInicio) / (1000 * 60 * 60 * 24));
+            document.getElementById('contador').innerText = Math.max(0, diff);
+        }
+
+        const frases = [
+            "Seu olhar.",
+            "Seu sorriso.",
+            "Seu jeito de ser.",
+            "Suas manias.",
+            "Suas Piadas.",
+            "Seu jeito esquecida.",
+            "Entre diversas outras coisas, mas tenho vergonha de colocar aqui kkkkkkkkkk."           
+        ];
+
+        function mudarFrase() {
+            const index = Math.floor(Math.random() * frases.length);
+            document.getElementById('frase-dia').innerText = frases[index];
+        }
+
+        // Sistema de Partículas
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let dots = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Dot {
+            constructor() { this.reset(); this.y = Math.random() * canvas.height; }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 10;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speedY = Math.random() * 0.3 + 0.1;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            update() { this.y -= this.speedY; if (this.y < -10) this.reset(); }
+            draw() {
+                ctx.fillStyle = `rgba(230, 211, 234, ${this.opacity})`;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        for(let i=0; i<80; i++) dots.push(new Dot());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            dots.forEach(dot => { dot.update(); dot.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
